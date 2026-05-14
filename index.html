@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>提示词库 · Prompt Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CSS Custom Properties (Design System)
+   ============================================================ */
+:root {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --bg: #f6f7f9;
+  --bg-card: #ffffff;
+  --bg-nav: rgba(255,255,255,0.80);
+  --bg-search: #f0f1f3;
+  --text-primary: #111118;
+  --text-secondary: #6b7280;
+  --text-tertiary: #9ca3af;
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-subtle: rgba(99,102,241,0.08);
+  --border: #e5e7eb;
+  --border-light: #f0f0f3;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04);
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+  --tag-colors: #e0e7ff, #fce7f3, #d1fae5, #fef3c7, #ede9fe, #dbeafe, #ffedd5, #ccfbf1, #f3e8ff;
+  --tag-texts: #4338ca, #be185d, #065f46, #92400e, #5b21b6, #1e40af, #9a3412, #0f766e, #6b21a8;
+}
+/* Dark mode variables */
+[data-theme="dark"] {
+  --bg: #0b0b10;
+  --bg-card: #16161f;
+  --bg-nav: rgba(22,22,31,0.88);
+  --bg-search: #1e1e2a;
+  --text-primary: #e8e8ed;
+  --text-secondary: #9ca3af;
+  --text-tertiary: #6b7280;
+  --accent: #818cf8;
+  --accent-hover: #6366f1;
+  --accent-subtle: rgba(129,140,248,0.12);
+  --border: #262633;
+  --border-light: #1e1e2a;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.2);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.3), 0 1px 3px rgba(0,0,0,0.2);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.2);
+}
+/* ============================================================
+   Reset & Base
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{
+  font-family:var(--font-sans);
+  background:var(--bg);
+  color:var(--text-primary);
+  line-height:1.6;
+  min-height:100vh;
+  transition:background var(--transition), color var(--transition);
+}
+::selection{background:var(--accent);color:#fff}
+a{color:var(--accent);text-decoration:none}
+img{max-width:100%;display:block}
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--text-tertiary);border-radius:3px}
+/* ============================================================
+   Layout
+   ============================================================ */
+.app-container{max-width:1200px;margin:0 auto;padding:0 20px}
+/* ============================================================
+   Header / Navbar
+   ============================================================ */
+.navbar{
+  position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(16px) saturate(180%);
+  -webkit-backdrop-filter:blur(16px) saturate(180%);
+  background:var(--bg-nav);
+  border-bottom:1px solid var(--border);
+  transition:background var(--transition), border-color var(--transition);
+}
+.navbar-inner{
+  display:flex;align-items:center;justify-content:space-between;
+  max-width:1200px;margin:0 auto;padding:0 20px;height:64px;
+}
+.navbar-brand{
+  display:flex;align-items:center;gap:10px;
+  font-weight:700;font-size:1.25rem;color:var(--text-primary);letter-spacing:-0.02em;
+}
+.navbar-brand svg{width:28px;height:28px}
+.navbar-actions{display:flex;align-items:center;gap:12px}
+/* Theme Toggle */
+.theme-toggle{
+  background:var(--bg-search);border:1px solid var(--border);
+  border-radius:var(--radius-xs);width:40px;height:40px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:1.15rem;color:var(--text-secondary);
+  transition:all var(--transition);
+}
+.theme-toggle:hover{background:var(--accent-subtle);color:var(--accent);border-color:var(--accent)}
+/* ============================================================
+   Module Tabs (Main)
+   ============================================================ */
+.module-tabs{
+  display:flex;gap:4px;
+  background:var(--bg-search);border-radius:var(--radius-sm);
+  padding:4px;margin:24px auto;max-width:520px;
+  border:1px solid var(--border-light);
+  transition:background var(--transition), border-color var(--transition);
+}
+.module-tab{
+  flex:1;padding:10px 20px;border:none;border-radius:var(--radius-xs);
+  font-family:var(--font-sans);font-size:0.875rem;font-weight:500;
+  cursor:pointer;background:transparent;color:var(--text-secondary);
+  transition:all var(--transition);white-space:nowrap;
+}
+.module-tab:hover{color:var(--text-primary)}
+.module-tab.active{
+  background:var(--bg-card);color:var(--text-primary);
+  box-shadow:var(--shadow-sm);
+}
+/* ============================================================
+   Modules Container
+   ============================================================ */
+.module-section{display:none;animation:fadeUp 0.35s ease}
+.module-section.active{display:block}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+/* ============================================================
+   Search & Toolbar
+   ============================================================ */
+.toolbar{
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+  margin-bottom:24px;
+}
+.search-wrapper{
+  flex:1;min-width:240px;position:relative;
+}
+.search-wrapper .icon{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  color:var(--text-tertiary);font-size:0.9rem;pointer-events:none;
+}
+.search-input{
+  width:100%;padding:12px 14px 12px 40px;
+  background:var(--bg-search);border:1px solid var(--border-light);
+  border-radius:var(--radius-sm);font-family:var(--font-sans);
+  font-size:0.9rem;color:var(--text-primary);
+  outline:none;transition:all var(--transition);
+}
+.search-input::placeholder{color:var(--text-tertiary)}
+.search-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-subtle)}
+.toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:10px 18px;border:none;border-radius:var(--radius-xs);
+  font-family:var(--font-sans);font-size:0.85rem;font-weight:500;
+  cursor:pointer;transition:all var(--transition);white-space:nowrap;
+  background:var(--bg-search);color:var(--text-secondary);
+  border:1px solid var(--border-light);
+}
+.btn:hover{background:var(--accent-subtle);color:var(--accent);border-color:var(--accent)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:var(--accent-hover);color:#fff;border-color:var(--accent-hover)}
+.btn-danger{color:#ef4444;border-color:#fecaca}
+.btn-danger:hover{background:#fef2f2;color:#dc2626;border-color:#fca5a5}
+[data-theme="dark"] .btn-danger{color:#f87171;border-color:#7f1d1d}
+[data-theme="dark"] .btn-danger:hover{background:#450a0a;color:#fca5a5;border-color:#991b1b}
+/* ============================================================
+   Category Filters
+   ============================================================ */
+.category-filters{
+  display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;
+}
+.cat-btn{
+  padding:6px 14px;border-radius:20px;border:1px solid var(--border);
+  background:transparent;font-family:var(--font-sans);
+  font-size:0.8rem;font-weight:500;color:var(--text-secondary);
+  cursor:pointer;transition:all var(--transition);
+}
+.cat-btn:hover{border-color:var(--accent);color:var(--accent)}
+.cat-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* ============================================================
+   Card Grid
+   ============================================================ */
+.card-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(340px, 1fr));
+  gap:16px;margin-bottom:40px;
+}
+@media(max-width:560px){
+  .card-grid{grid-template-columns:1fr}
+}
+/* ============================================================
+   Prompt Card
+   ============================================================ */
+.prompt-card{
+  background:var(--bg-card);border:1px solid var(--border-light);
+  border-radius:var(--radius-md);padding:20px;
+  box-shadow:var(--shadow-sm);
+  transition:all var(--transition);
+  display:flex;flex-direction:column;gap:10px;
+  position:relative;
+}
+.prompt-card:hover{
+  transform:translateY(-2px);
+  box-shadow:var(--shadow-md);
+  border-color:var(--border);
+}
+.prompt-card .card-header{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
+}
+.prompt-card .card-tags{display:flex;flex-wrap:wrap;gap:6px}
+.prompt-card .tag{
+  display:inline-block;padding:3px 10px;border-radius:20px;
+  font-size:0.72rem;font-weight:500;letter-spacing:0.01em;
+}
+.prompt-card .card-actions{
+  display:flex;gap:4px;flex-shrink:0;
+}
+.prompt-card .card-actions button{
+  background:none;border:none;cursor:pointer;
+  width:30px;height:30px;border-radius:var(--radius-xs);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.9rem;color:var(--text-tertiary);
+  transition:all var(--transition);
+}
+.prompt-card .card-actions button:hover{background:var(--accent-subtle);color:var(--accent)}
+.prompt-card .card-actions .fav-btn.favorited{color:#f59e0b}
+.prompt-card .card-title{
+  font-size:0.95rem;font-weight:600;color:var(--text-primary);
+  line-height:1.4;margin:0;letter-spacing:-0.01em;
+}
+.prompt-card .card-desc{
+  font-size:0.82rem;color:var(--text-secondary);line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.prompt-card .card-prompt{
+  font-size:0.82rem;color:var(--text-secondary);line-height:1.5;
+  background:var(--bg);border-radius:var(--radius-xs);
+  padding:12px;margin:4px 0 0;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  position:relative;
+}
+.prompt-card .copy-btn{
+  align-self:flex-end;padding:6px 14px;border:none;border-radius:var(--radius-xs);
+  background:var(--accent-subtle);color:var(--accent);
+  font-family:var(--font-sans);font-size:0.78rem;font-weight:500;
+  cursor:pointer;transition:all var(--transition);margin-top:auto;
+}
+.prompt-card .copy-btn:hover{background:var(--accent);color:#fff}
+.prompt-card .card-footer{
+  display:flex;align-items:center;justify-content:space-between;margin-top:4px;
+}
+/* ============================================================
+   Sub-tabs (Custom tab)
+   ============================================================ */
+.sub-tabs{
+  display:flex;gap:4px;margin-bottom:20px;
+  background:var(--bg-search);border-radius:var(--radius-xs);
+  padding:3px;border:1px solid var(--border-light);
+  overflow-x:auto;flex-wrap:nowrap;
+}
+.sub-tab{
+  padding:6px 14px;border:none;border-radius:6px;
+  font-family:var(--font-sans);font-size:0.78rem;font-weight:500;
+  cursor:pointer;background:transparent;color:var(--text-secondary);
+  transition:all var(--transition);white-space:nowrap;
+}
+.sub-tab:hover{color:var(--text-primary)}
+.sub-tab.active{background:var(--bg-card);color:var(--text-primary);box-shadow:var(--shadow-sm)}
+/* ============================================================
+   Empty State
+   ============================================================ */
+.empty-state{
+  text-align:center;padding:60px 20px;color:var(--text-tertiary);
+}
+.empty-state .icon{font-size:3rem;margin-bottom:12px}
+.empty-state h3{font-size:1.1rem;font-weight:600;color:var(--text-secondary);margin-bottom:6px}
+.empty-state p{font-size:0.85rem}
+/* ============================================================
+   Modal
+   ============================================================ */
+.modal-overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,0.4);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;opacity:0;pointer-events:none;
+  transition:opacity 0.25s ease;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--bg-card);border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-lg);width:100%;max-width:580px;
+  max-height:85vh;overflow-y:auto;
+  padding:28px;position:relative;
+  transform:translateY(20px);transition:transform 0.3s ease;
+}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-close{
+  position:absolute;top:16px;right:16px;
+  background:var(--bg-search);border:none;border-radius:50%;
+  width:36px;height:36px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:1.1rem;color:var(--text-secondary);
+  transition:all var(--transition);
+}
+.modal-close:hover{background:var(--accent-subtle);color:var(--accent)}
+.modal h2{font-size:1.15rem;font-weight:600;margin-bottom:16px;letter-spacing:-0.01em}
+.modal .modal-prompt{
+  background:var(--bg);border-radius:var(--radius-sm);
+  padding:16px;font-size:0.88rem;line-height:1.65;
+  color:var(--text-primary);margin-bottom:16px;white-space:pre-wrap;word-break:break-word;
+}
+.modal label{display:block;font-size:0.85rem;font-weight:500;margin-bottom:4px;color:var(--text-secondary)}
+.modal input,.modal textarea,.modal select{
+  width:100%;padding:10px 14px;margin-bottom:14px;
+  background:var(--bg);border:1px solid var(--border-light);
+  border-radius:var(--radius-xs);font-family:var(--font-sans);
+  font-size:0.88rem;color:var(--text-primary);outline:none;
+  transition:border-color var(--transition);
+}
+.modal input:focus,.modal textarea:focus,.modal select:focus{border-color:var(--accent)}
+.modal textarea{min-height:100px;resize:vertical}
+.modal .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+/* ============================================================
+   Toast
+   ============================================================ */
+.toast-container{
+  position:fixed;bottom:24px;right:24px;z-index:300;
+  display:flex;flex-direction:column;gap:8px;
+}
+.toast{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius-sm);box-shadow:var(--shadow-md);
+  padding:12px 20px;font-size:0.85rem;color:var(--text-primary);
+  animation:slideIn 0.3s ease;max-width:360px;
+  display:flex;align-items:center;gap:8px;
+}
+.toast.success{border-left:3px solid #10b981}
+.toast.error{border-left:3px solid #ef4444}
+.toast.info{border-left:3px solid var(--accent)}
+@keyframes slideIn{
+  from{opacity:0;transform:translateX(40px)}
+  to{opacity:1;transform:translateX(0)}
+}
+/* ============================================================
+   Misc
+   ============================================================ */
+.mb-8{margin-bottom:8px}
+.mb-16{margin-bottom:16px}
+.mt-8{margin-top:8px}
+.text-secondary{color:var(--text-secondary)}
+.text-sm{font-size:0.82rem}
+.flex{display:flex}
+.flex-center{align-items:center}
+.gap-8{gap:8px}
+.gap-12{gap:12px}
+.gap-16{gap:16px}
+.flex-wrap{flex-wrap:wrap}
+.justify-between{justify-content:space-between}
+.history-list{max-height:400px;overflow-y:auto}
+.history-item{
+  padding:10px 0;border-bottom:1px solid var(--border-light);
+  font-size:0.82rem;color:var(--text-secondary);
+}
+.history-item strong{color:var(--text-primary);font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     Navbar
+     ============================================================ -->
+<header class="navbar">
+  <div class="navbar-inner">
+    <div class="navbar-brand">
+      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a4 4 0 0 1-4 4H7l-4 4V5a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v10Z"/>
+        <path d="M10 9h8M10 13h6"/>
+      </svg>
+      提示词库
+    </div>
+    <div class="navbar-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="切换主题">🌙</button>
+    </div>
+  </div>
+</header>
+
+<div class="app-container">
+
+  <!-- Module Tabs -->
+  <div class="module-tabs" role="tablist">
+    <button class="module-tab" data-module="0" role="tab">🎨 生成类提示词</button>
+    <button class="module-tab" data-module="1" role="tab">📚 学习辅助提示词</button>
+  </div>
+
+  <!-- ============================================================
+       MODULE 2: 生成类提示词 (shown by default)
+       ============================================================ -->
+  <section class="module-section active" id="module2" data-module="2">
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-wrapper">
+        <span class="icon">🔍</span>
+        <input class="search-input" id="searchGen" placeholder="搜索生成类提示词…" autocomplete="off">
+      </div>
+      <div class="toolbar-actions">
+        <button class="btn" id="addGenBtn">✚ 新增</button>
+        <button class="btn" id="templateGenBtn">📋 模板</button>
+        <button class="btn" id="historyGenBtn">🕐 历史</button>
+        <button class="btn btn-danger" id="clearGenBtn">🗑 清空</button>
+      </div>
+    </div>
+
+    <!-- Categories -->
+    <div class="category-filters" id="genCategories"></div>
+
+    <!-- Sub-tabs: Default + Custom -->
+    <div class="sub-tabs" id="genSubTabs">
+      <button class="sub-tab active" data-gensub="default">全部</button>
+      <button class="sub-tab" data-gensub="custom">✏️ 自定义</button>
+    </div>
+
+    <!-- Card Grid -->
+    <div class="card-grid" id="genGrid"></div>
+  </section>
+
+  <!-- ============================================================
+       MODULE 1: 学习辅助提示词
+       ============================================================ -->
+  <section class="module-section" id="module1" data-module="1">
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-wrapper">
+        <span class="icon">🔍</span>
+        <input class="search-input" id="searchLearn" placeholder="搜索学习辅助提示词…" autocomplete="off">
+      </div>
+      <div class="toolbar-actions">
+        <button class="btn" id="randomBtn">🎲 随机灵感</button>
+        <button class="btn" id="exportFavBtn">⭐ 导出收藏</button>
+        <button class="btn" id="addLearnBtn">✚ 新增</button>
+        <button class="btn" id="templateLearnBtn">📋 模板</button>
+        <button class="btn" id="historyLearnBtn">🕐 历史</button>
+        <button class="btn btn-danger" id="clearLearnBtn">🗑 清空</button>
+      </div>
+    </div>
+
+    <!-- Categories -->
+    <div class="category-filters" id="learnCategories"></div>
+
+    <!-- Sub-tabs: Default + Custom -->
+    <div class="sub-tabs" id="learnSubTabs">
+      <button class="sub-tab active" data-learnsub="default">全部</button>
+      <button class="sub-tab" data-learnsub="custom">✏️ 自定义</button>
+    </div>
+
+    <!-- Card Grid -->
+    <div class="card-grid" id="learnGrid"></div>
+  </section>
+
+</div>
+
+<!-- ============================================================
+     MODALS
+     ============================================================ -->
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <button class="modal-close" data-close="detailModal">✕</button>
+    <h2 id="detailTitle">提示词详情</h2>
+    <div class="modal-prompt" id="detailContent"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="detailCopyBtn">📋 复制</button>
+      <button class="btn" data-close="detailModal">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="formModal">
+  <div class="modal">
+    <button class="modal-close" data-close="formModal">✕</button>
+    <h2 id="formTitle">新增提示词</h2>
+    <form id="promptForm" autocomplete="off">
+      <label for="formCategory">分类</label>
+      <input id="formCategory" list="categoryList" placeholder="输入或选择分类" required>
+      <datalist id="categoryList"></datalist>
+
+      <label for="formTitle">标题</label>
+      <input id="formTitleInput" placeholder="提示词标题" required>
+
+      <label for="formDesc">简短描述</label>
+      <input id="formDesc" placeholder="一句话描述用途">
+
+      <label for="formPrompt">完整提示词文本</label>
+      <textarea id="formPrompt" placeholder="在此输入完整的提示词内容…" required></textarea>
+
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-primary" id="formSubmit">保存</button>
+        <button type="button" class="btn" data-close="formModal">取消</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width:400px">
+    <h2 id="confirmTitle">确认操作</h2>
+    <p id="confirmMsg" class="text-secondary mb-16" style="font-size:0.9rem">确定要执行此操作吗？</p>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="confirmYes">确定</button>
+      <button class="btn" data-close="confirmModal">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- Template Modal -->
+<div class="modal-overlay" id="templateModal">
+  <div class="modal">
+    <button class="modal-close" data-close="templateModal">✕</button>
+    <h2>模板管理</h2>
+    <div class="mb-16 flex gap-8 flex-wrap">
+      <button class="btn btn-primary" id="saveTemplateBtn">💾 保存当前为模板</button>
+      <button class="btn" id="loadTemplateBtn">📂 加载模板</button>
+    </div>
+    <div id="templateList" class="history-list"></div>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div class="modal-overlay" id="historyModal">
+  <div class="modal">
+    <button class="modal-close" data-close="historyModal">✕</button>
+    <h2>操作历史</h2>
+    <div id="historyList" class="history-list"></div>
+    <div class="modal-actions mt-8">
+      <button class="btn" id="clearHistoryBtn">清空历史</button>
+      <button class="btn" data-close="historyModal">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   DATA — Module 1: 学习辅助提示词 (38 built‑in)
+   ============================================================ */
+const LEARN_BUILTIN = [
+  // ---- 学习 ----
+  {id:'l1',cat:'学习',title:'费曼学习法',desc:'用最简单的语言解释复杂概念',
+   prompt:'请用费曼学习法帮我理解以下概念：{概念名称}。\n\n要求：\n1. 用最简单直白的语言解释这个概念\n2. 给出一个生活中的类比帮助理解\n3. 指出常见的理解误区\n4. 最后提出3个检验理解程度的问题'},
+  {id:'l2',cat:'学习',title:'主动回忆学习',desc:'创建间隔重复的问答卡片辅助记忆',
+   prompt:'针对以下学习内容，帮我生成5组高价值的问答卡片（Q&A格式），以便使用主动回忆法进行复习。\n\n内容：{粘贴学习内容}\n\n每张卡片要求：问题简洁明确，答案精准扼要，适合间隔重复。'},
+  {id:'l3',cat:'学习',title:'主题深度研究',desc:'围绕特定主题进行多角度分析',
+   prompt:'请对「{主题}」进行深度研究分析，从以下角度展开：\n1. 历史演变与发展脉络\n2. 核心原理与关键概念\n3. 当前主流观点与争议\n4. 实际应用案例分析\n5. 未来趋势预测\n请用思维导图式的结构呈现。'},
+  {id:'l4',cat:'学习',title:'思维导图构建',desc:'将知识点组织为可视化框架',
+   prompt:'请将以下知识点整理成层级化的思维导图结构（用缩进表示层级关系）：\n\n{粘贴知识内容}\n\n要求：\n- 一级标题为学科/主题名称\n- 二级为模块分类\n- 三级为具体知识点\n- 用→表示关联关系'},
+  {id:'l5',cat:'学习',title:'学习计划制定',desc:'根据SMART原则制定学习计划',
+   prompt:'请帮我制定一份「{目标技能或科目}」的学习计划。\n\n要求：\n1. 为期{时间跨度（如：4周）}\n2. 按照SMART原则设定每个阶段的milestone\n3. 每周分解为具体的学习任务\n4. 推荐配套的学习资源（书籍、课程等）\n5. 提供测验验证学习效果的方法'},
+
+  // ---- 写作 ----
+  {id:'l6',cat:'写作',title:'学术论文结构',desc:'提供标准学术论文的框架与大纲',
+   prompt:'请根据题目「{论文题目}」生成一份详细的学术论文大纲。\n\n包含：\n1. 摘要（150字以内）\n2. 关键词（3-5个）\n3. 引言部分的核心论点\n4. 文献综述的框架\n5. 方法论建议\n6. 分析/论证章节的结构\n7. 结论与展望\n8. 参考文献格式建议'},
+  {id:'l7',cat:'写作',title:'创意写作启发',desc:'生成创意写作的灵感与开头',
+   prompt:'请为以下主题生成3个完全不同的创意写作开头：\n\n主题：{主题关键词}\n风格：{叙事风格，如悬疑/浪漫/科幻等}\n\n每个开头包含：\n- 第一段（200字以内）\n- 氛围设定\n- 可以发展的情节方向'},
+  {id:'l8',cat:'写作',title:'文章润色优化',desc:'对现有文章进行语言和结构的优化',
+   prompt:'请对以下文本进行润色优化：\n\n{粘贴需要润色的文本}\n\n优化方向：\n1. 语言表达更流畅自然\n2. 逻辑结构更清晰\n3. 把握专业度与可读性的平衡\n4. 保持原有语调和风格\n\n请先给出优化版全文，再附上修改说明。'},
+  {id:'l9',cat:'写作',title:'说服性写作',desc:'构建有力的说服性论据',
+   prompt:'请针对「{你的观点或主张}」构建一套完整的说服性论证。\n\n结构：\n1. 核心论点（一句话）\n2. 3个主要论据（每个辅以数据或案例）\n3. 回应可能的反对意见\n4. 有力的结论陈述\n5. 建议的修辞手法'},
+  {id:'l10',cat:'写作',title:'故事大纲规划',desc:'帮助规划故事的起承转合结构',
+   prompt:'请根据以下设定帮我规划一个完整的故事大纲：\n\n题材：{题材类型}\n主角设定：{简介}\n核心冲突：{冲突描述}\n\n大纲要求：\n1. 三幕式结构，每一幕分解为3-4个关键场景\n2. 主要角色的成长弧线\n3. 高潮部分的具体呈现方式\n4. 主题立意归纳'},
+
+  // ---- 编程 ----
+  {id:'l11',cat:'编程',title:'代码审查助手',desc:'对代码进行全面审查分析',
+   prompt:'请对以下代码进行全面审查：\n\n```{language}\n{粘贴代码}\n```\n\n审查清单：\n1. 潜在bug和逻辑错误\n2. 性能瓶颈\n3. 安全漏洞\n4. 代码风格和可读性\n5. 设计模式/架构建议\n6. 测试覆盖建议\n\n每个问题请标明严重程度（高/中/低）。'},
+  {id:'l12',cat:'编程',title:'算法思路解析',desc:'解释复杂算法的原理与实现',
+   prompt:'请深入解析「{算法名称}」算法：\n\n1. 核心原理（为什么它能工作）\n2. 时间复杂度与空间复杂度分析\n3. 适用场景与局限性\n4. 步骤分解（可用伪代码）\n5. 一个具体示例的完整执行过程\n6. 常见的变体与优化方向'},
+  {id:'l13',cat:'编程',title:'调试问题诊断',desc:'帮助分析代码中的错误和异常',
+   prompt:'我正在遇到以下编程问题，请帮我诊断：\n\n代码：```{language}\n{粘贴相关代码}\n```\n错误信息：{粘贴错误消息}\n\n我期望的行为：{描述预期行为}\n实际行为：{描述实际行为}\n\n请分析可能的原因、排查步骤和解决方案。'},
+  {id:'l14',cat:'编程',title:'API 文档生成',desc:'为代码生成清晰的文档注释',
+   prompt:'请为以下函数/方法生成完整的文档注释：\n\n```{language}\n{粘贴代码}\n```\n\n要求：\n1. 遵循JSDoc / Docstring标准格式\n2. 包含参数说明（类型、含义、默认值）\n3. 返回值说明\n4. 异常/错误抛出情况\n5. 至少一个使用示例\n6. 关联函数提示'},
+  {id:'l15',cat:'编程',title:'重构建议方案',desc:'提供代码重构的策略与建议',
+   prompt:'请对以下代码提出重构建议：\n\n```{language}\n{粘贴代码}\n```\n\n重构目标：{性能优化/可读性提升/架构改进}\n\n建议格式：\n1. 问题诊断（当前代码存在的问题）\n2. 重构方案（至少2种不同方案）\n3. 推荐方案及理由\n4. 重构后的代码示例\n5. 迁移步骤与风险提示'},
+
+  // ---- 设计 ----
+  {id:'l16',cat:'设计',title:'配色方案生成',desc:'根据品牌调性生成配色方案',
+   prompt:'请为「{品牌或项目名称}」生成一套完整的配色方案：\n\n品牌调性：{关键词，如：现代/专业/活泼/高端}\n\n要求输出：\n1. 主色（1个）+ 辅助色（2-3个）+ 强调色（1-2个）\n2. 每个颜色提供HEX和RGB值\n3. 配色比例的视觉分配建议\n4. 深色/浅色两种模式下的变体\n5. 可访问性检查（对比度是否符合WCAG标准）'},
+  {id:'l17',cat:'设计',title:'排版设计指导',desc:'提供字体搭配和排版建议',
+   prompt:'请为「{项目类型}」推荐字体搭配方案：\n\n用途：{网页/印刷/品牌标识}\n风格定位：{描述风格方向}\n\n推荐内容：\n1. 标题字体 + 正文字体搭配（说明搭配理由）\n2. 字号层级系统（至少5个层级）\n3. 行高、字间距建议\n4. 推荐的字体粗细组合\n5. 备选方案（考虑网络字体与系统字体回退）'},
+  {id:'l18',cat:'设计',title:'UI 设计原则',desc:'解释关键的用户界面设计原则',
+   prompt:'请详细解释「{原则名称，如：希克定律/米勒定律}」在UI设计中的应用：\n\n1. 原则概述和原始定义\n2. 在数字产品设计中的具体体现\n3. 3个实际应用案例（正面案例）\n4. 常见误用或过度使用的情况\n5. 如何与其他设计原则配合使用\n6. 测试验证方法'},
+  {id:'l19',cat:'设计',title:'设计系统规划',desc:'帮助规划可扩展的设计系统',
+   prompt:'请帮我规划一套适用于「{产品类型}」的设计系统：\n\n涵盖以下层级：\n1. 设计令牌（颜色、字体间距、阴影等基础值）\n2. 组件库（按钮、输入框、卡片等核心组件）\n3. 模式库（常见页面布局模式）\n4. 使用规范与最佳实践\n5. 版本管理与维护策略\n6. 团队协作工作流建议'},
+
+  // ---- 3D 生成 ----
+  {id:'l20',cat:'3D 生成',title:'3D 建模思路',desc:'提供三维建模的创意方向和思路',
+   prompt:'请为创作「{主题描述}」3D模型提供建模思路：\n\n1. 参考素材建议（真实世界参考或艺术风格参考）\n2. 建模策略（分模块拆解建议）\n3. 拓扑规划（关键区域的边缘循环和面数分配）\n4. 推荐的软件和工具链\n5. 常见坑和技巧\n6. 渲染呈现建议'},
+  {id:'l21',cat:'3D 生成',title:'材质纹理描述',desc:'描述逼真的材质和纹理参数',
+   prompt:'请详细描述「{材质名称，如：生锈金属/磨砂玻璃/旧木材}」的材质参数：\n\n1. 基础颜色（Base Color / Albedo）\n2. 粗糙度（Roughness）贴图描述\n3. 法线（Normal）贴图细节\n4. 置换/高度贴图建议\n5. 环境光遮蔽（AO）特征\n6. 程序化纹理建议或UV展开策略'},
+  {id:'l22',cat:'3D 生成',title:'灯光场景布局',desc:'设计3D场景的灯光方案',
+   prompt:'请为「{场景描述}」设计一套三渲（3D渲染）灯光方案：\n\n场景氛围：{描述情绪和氛围方向}\n\n方案包含：\n1. 主光位置、强度、颜色、阴影类型\n2. 辅光补充方案\n3. 轮廓光/背光设计\n4. 环境光和HDRI建议\n5. 特殊光照效果（体积光、焦散等）\n6. 不同时段/情绪的变体方案'},
+  {id:'l23',cat:'3D 生成',title:'动画运动曲线',desc:'描述角色动画的运动节奏和曲线',
+   prompt:'请描述「{动画类型，如：角色跳跃/开门/挥手}」的关键帧和运动曲线设计：\n\n1. 预备动作（Anticipation）的持续时间和幅度\n2. 主要动作的阶段拆分\n3. 跟随动作（Follow-through）和重叠动作\n4. 运动曲线图（缓入/缓出/弹性）\n5. 节奏和timing建议（帧数分配）\n6. 常见问题与改进技巧'},
+
+  // ---- 营销文案 ----
+  {id:'l24',cat:'营销文案',title:'产品卖点提炼',desc:'提炼产品核心卖点和差异化优势',
+   prompt:'请帮我提炼「{产品名称}」的核心卖点：\n\n产品描述：{简要介绍产品功能和特点}\n目标用户：{描述目标用户群体}\n竞品：{主要竞品名称}\n\n要求输出：\n1. 1句Slogan\n2. 3个核心卖点（每个卖点附1句支撑论据）\n3. 差异化优势对比表\n4. 针对不同用户群体的卖点排列优先级'},
+  {id:'l25',cat:'营销文案',title:'社交媒体文案',desc:'为不同平台创作社交文案',
+   prompt:'请为「{推广内容}」创作适用于不同平台的社交媒体文案：\n\n平台及要求：\n1. 微博（≤140字，带话题标签，引发讨论）\n2. 微信公众号（1个吸引眼球的标题+300字以内正文）\n3. 小红书（标题+正文+标签推荐，突出氛围感）\n4. LinkedIn（专业风格，展示行业洞察力）\n\n品牌语调：{描述品牌语调}',
+   tags:['微博','小红书','LinkedIn']},
+  {id:'l26',cat:'营销文案',title:'品牌故事叙述',desc:'用故事化方式讲述品牌起源',
+   prompt:'请为「{品牌名称}」创作一个引人入胜的品牌故事：\n\n品牌背景：{品牌创立背景和核心理念}\n\n框架要求：\n1. 开篇：一个引人共鸣的问题或场景\n2. 冲突：品牌要解决的核心痛点\n3. 转折：发现解决方案的契机（创始人故事）\n4. 升华：品牌的使命和愿景\n5. 结尾：号召性用语\n\n整体控制在500-800字。'},
+  {id:'l27',cat:'营销文案',title:'广告标语创作',desc:'创作简洁有力的广告标语',
+   prompt:'请为「{产品/服务名称}」创作10条不同的广告标语：\n\n品牌调性：{描述品牌调性，如：年轻活力/高端专业/温暖亲和}\n目标受众：{描述受众}\n独特卖点：{核心差异化优势}\n\n要求：\n- 每条标语不超过12个字\n- 覆盖不同角度（功能卖点/情感诉求/行动号召）\n- 标注每条标语背后的策略逻辑'},
+
+  // ---- 邮件商务 ----
+  {id:'l28',cat:'邮件商务',title:'商务邮件撰写',desc:'撰写专业得体的商务邮件',
+   prompt:'请帮我撰写出「{发件人角色}」发送给「{收件人角色}」的商务邮件：\n\n主题：{邮件主题}\n目的：{发邮件的核心目的}\n关键信息：{需要传达的要点}\n\n要求：\n- 语气{正式/半正式/友好}\n- 包含明确的行动号召\n- 适当的后续安排\n- 附上2个备选标题行'},
+  {id:'l29',cat:'邮件商务',title:'客户跟进信函',desc:'编写客户跟进和回访邮件',
+   prompt:'请撰写一封客户跟进邮件：\n\n客户名称：{客户姓名或公司名}\n背景：{上一次沟通的时间和内容摘要}\n跟进目标：{希望达成的下一步行动}\n\n包含：\n1. 友好的开场（提及上次互动）\n2. 价值重申（回顾产品或服务的价值）\n3. 明确的下一步建议\n4. 可供选择的方案（2-3个时间或选项）\n5. 结尾和联系方式'},
+  {id:'l30',cat:'邮件商务',title:'项目提案撰写',desc:'制作有说服力的项目提案',
+   prompt:'请为「{项目名称}」撰写一份项目提案大纲：\n\n客户/受众：{读者}\n项目目标：{核心目标}\n预算范围：{预算信息（如有）}\n\n结构要求：\n1. 执行摘要（200字以内）\n2. 现状分析与痛点诊断\n3. 解决方案及方法\n4. 实施计划与时间线\n5. 预算与交付物\n6. 团队资质与成功案例\n7. 下一步与行动号召'},
+  {id:'l31',cat:'邮件商务',title:'会议纪要整理',desc:'将会议内容整理为清晰纪要',
+   prompt:'请根据以下会议内容整理一份专业的会议纪要：\n\n会议名称：{会议主题}\n时间：{会议时间}\n参会人员：{名单}\n\n原始记录：{粘贴会议笔记或转录}\n\n格式要求：\n1. 决策事项\n2. 待办事项（责任人+截止时间）\n3. 重要讨论摘要\n4. 下次会议议程建议'},
+
+  // ---- 角色扮演 ----
+  {id:'l32',cat:'角色扮演',title:'面试模拟',desc:'模拟求职面试场景进行问答练习',
+   prompt:'请扮演面试官角色，为我模拟一场「{职位名称}」的面试：\n\n公司信息：{公司名称或行业}\n职位要求：{岗位JD摘要}\n我的背景：{个人简介}\n\n请按以下流程进行：\n1. 开场自我介绍（我会先回答）\n2. 专业技能提问（3个问题）\n3. 行为面试问题（2个，使用STAR方法）\n4. 我的提问环节（供我参考的好问题）\n5. 反馈和评分'},
+  {id:'l33',cat:'角色扮演',title:'外语对话练习',desc:'模拟真实场景的外语对话练习',
+   prompt:'请扮演语言练习伙伴，角色设定为「{角色描述，如：餐厅服务员/酒店前台}」。\n\n目标语言：{语言名称}\n难度等级：{初级/中级/高级}\n场景：{具体场景描述}\n\n规则：\n1. 每次用目标语言回应我的发言\n2. 在我出现语法错误时友好纠正\n3. 适时扩展词汇和地道表达\n4. 保持对话自然流畅'},
+  {id:'l34',cat:'角色扮演',title:'商务谈判演练',desc:'模拟商务谈判的各方立场与应对',
+   prompt:'请扮演谈判对手角色，模拟「{谈判场景描述}」：\n\n我方立场：{我方核心诉求和底线}\n对方公司背景：{对方信息}\n行业背景：{行业现状和惯例}\n\n规则：\n1. 请以合理且专业的对立立场回应\n2. 在合适时机做出让步或提出替代方案\n3. 帮助我练习应对不同谈判策略\n4. 结束后提供策略分析和改进建议'},
+  {id:'l35',cat:'角色扮演',title:'教学场景模拟',desc:'模拟一对一教学辅导场景',
+   prompt:'请扮演一名「{学科}」辅导老师，为我提供一对一辅导：\n\n当前水平：{初学者/中级/高级}\n具体困惑：{我遇到的学习困难}\n教材或参考：{正在使用的资料}\n\n教学方法：\n1. 先诊断我的理解程度\n2. 用苏格拉底式提问引导思考\n3. 根据我的反馈调整讲解深度\n4. 提供练习和即时反馈'},
+
+  // ---- Midjourney/DALL-E ----
+  {id:'l36',cat:'Midjourney/DALL-E',title:'写实风景描述',desc:'生成逼真自然景观的详细描述',
+   prompt:'A breathtaking ultra-detailed landscape photograph of {场景描述}, golden hour lighting, dramatic clouds casting soft shadows across the terrain, mist rising from the valley, cinematic composition, 8K resolution, hyper-realistic, shot on高端相机, professional color grading, atmospheric perspective --ar 16:9 --v 6'},
+  {id:'l37',cat:'Midjourney/DALL-E',title:'概念艺术创作',desc:'提供概念艺术和幻想风格的提示词',
+   prompt:'史诗级概念艺术：{主题描述}，奇幻风格，动态构图，戏剧性光影，体积光效果，粒子系统，detailed matte painting, 游戏概念美术风格，强烈的氛围感，壮丽的远景与精致的近景细节，色彩调性{色调描述} --ar 16:9 --style raw --v 6'},
+  {id:'l38',cat:'Midjourney/DALL-E',title:'产品摄影提示',desc:'生成专业产品摄影的构图描述',
+   prompt:'专业级产品摄影，{产品描述}，白色极简背景，柔光箱照明，微妙渐变阴影，锐利对焦，纹理细节清晰可见，商业摄影风格，32mm镜头，f/8光圈，超高质量渲染，可商用的纯净构图，少量的反射和折射效果 --ar 4:3 --v 6'},
+];
+
+/* ============================================================
+   DATA — Module 2: 生成类提示词 (14 built‑in)
+   ============================================================ */
+const GEN_BUILTIN = [
+  // 视频生成
+  {id:'g1',cat:'视频生成',title:'短视频脚本生成',desc:'生成符合平台调性的短视频脚本',
+   prompt:'请为「{产品/主题}」生成一个{时长}的短视频脚本。\n\n平台：{抖音/小红书/YouTube Shorts}\n目标受众：{描述目标观众}\n核心卖点：{3个以内}\n\n脚本结构：\n1. 黄金前3秒（吸引注意力）\n2. 痛点引入（建立共鸣）\n3. 解决方案展示\n4. 使用效果呈现\n5. 行动号召\n\n附：分镜标注和字幕文案。'},
+  {id:'g2',cat:'视频生成',title:'产品展示视频',desc:'生成产品360度展示视频描述',
+   prompt:'Create a cinematic product showcase video for {product name}.\n\nStyle: Slow motion orbiting shots, macro details of textures and materials, smooth dolly movements, premium commercial aesthetic.\n\nLighting: Three-point lighting setup with subtle rim light, soft shadows, product-focused illumination.\n\nColor grading: {warm/cool/neutral} tones with high contrast and rich saturation.\n\nDuration: 30-45 seconds.\n\nMusic: Ambient electronic with subtle crescendo.'},
+
+  // 图片生成
+  {id:'g3',cat:'图片生成',title:'电商产品图生成',desc:'生成电商风格的产品展示图提示词',
+   prompt:'Professional e-commerce product photography of {产品名称}.\n\nSetting: Clean minimalist studio background, soft gradient lighting, slight reflection on polished surface.\n\nProduct placement: Centered composition, slightly angled view showing front and side details.\n\nLighting: Softbox key light from upper left, fill light from right, subtle rim light for depth.\n\nStyle: Clean, premium, Amazon-ready product photo, 8K detail, realistic textures, commercial grade.\n\n--ar 4:5'},
+  {id:'g4',cat:'图片生成',title:'社交媒体配图',desc:'生成适合社交媒体的配图提示词',
+   prompt:'为「{主题/文案}」生成一张社交媒体配图。\n\n风格：{极简主义/手绘风格/科技感/温暖生活}\n平台：{Instagram/小红书/微信公众号}\n\n视觉要素：\n- 主色调：{颜色方案}\n- 构图：中心聚焦/三分法/对角线\n- 文字留白区域：预留足够空间\n- 氛围：符合品牌调性的情绪表达\n\n输出为适用于{平台}的竖版/方图格式。'},
+
+  // 代码生成
+  {id:'g5',cat:'代码生成',title:'React 组件生成',desc:'生成可复用的React组件代码',
+   prompt:'请生成一个「{组件名称}」React组件。\n\n功能要求：{组件功能描述}\nProps接口：{列出props和类型}\n状态管理：{内部状态描述}\n交互行为：{用户交互说明}\n\n技术要求：\n- 使用TypeScript\n- 使用React Hooks（useState, useEffect, useCallback等）\n- 遵循函数式组件模式\n- 包含完整的type定义\n- 包含基础样式（CSS-in-JS或Tailwind均可）\n- 边缘状态处理（loading/empty/error）'},
+  {id:'g6',cat:'代码生成',title:'API 端点代码',desc:'生成RESTful API端点实现',
+   prompt:'请生成一个「{端点描述}」API端点的完整实现。\n\n方法：{GET/POST/PUT/DELETE}\n路径：{API路径}\n请求参数：{参数列表和类型}\n响应格式：{成功和错误的响应结构}\n\n要求：\n- 语言/框架：{Node.js/FastAPI/Spring Boot等}\n- 输入验证\n- 错误处理\n- 日志记录\n- 限流/安全考虑\n- 完整的注释\n- 单元测试建议'},
+
+  // Suno 音乐生成
+  {id:'g7',cat:'Suno 音乐生成',title:'流行歌曲创作',desc:'生成流行歌曲的歌词和曲风描述',
+   prompt:'歌曲标题：{标题}\n主题：{主题或情感方向}\n曲风：{流行/摇滚/R&B/民谣等}\n\n请生成：\n1. 歌曲结构（Verse/Chorus/Bridge）\n2. 主歌歌词（2段）\n3. 副歌歌词（重复部分）\n4. 桥段歌词\n5. 曲风描述：BPM范围、主要乐器、和声走向\n6. 情感表达建议\n\n[Suno Prompt]: {genre}, {tempo}, {mood}, {instruments}, {vocal style}, lyrics about {theme}.'},
+  {id:'g8',cat:'Suno 音乐生成',title:'背景音乐生成',desc:'生成适合视频的背景音乐描述',
+   prompt:'请为一支「{视频类型}」视频生成背景音乐的创作描述。\n\n视频时长：{时长}\n视频情绪：{轻松/紧张/温馨/史诗}\n\n输出内容：\n1. 曲风建议（如：Lo-fi / Cinematic / Acoustic）\n2. BPM和调性建议\n3. 乐器编排：主旋律乐器 + 伴奏乐器\n4. 情绪起伏曲线描述\n5. 副歌/高潮部分的时间点建议\n\n[Suno Prompt]: Instrumental, {genre}, {BPM}bpm, {key}, {instruments}, building up to emotional climax at {timestamp}, fade out.'},
+
+  // 工科专业常用提示词
+  {id:'g9',cat:'工科专业常用提示词',title:'有限元分析',desc:'有限元建模与分析提示词',
+   prompt:'请对以下工程问题进行有限元分析方案设计：\n\n问题描述：{结构/力学问题描述}\n材料属性：{材料的弹性模量、泊松比、密度等}\n边界条件：{固定约束、载荷位置和大小}\n\n要求输出：\n1. 单元类型选择及理由\n2. 网格划分策略（关键区域的细化方案）\n3. 求解器设置（分析类型、步长设置）\n4. 预期结果解读（应力集中区域预测）\n5. 收敛性验证方案\n6. 结果后处理建议'},
+  {id:'g10',cat:'工科专业常用提示词',title:'电路设计',desc:'模拟/数字电路设计辅助提示词',
+   prompt:'请设计「{电路功能描述}」的电路方案：\n\n技术规格：\n- 输入电压范围：{范围}\n- 输出电压/电流：{要求}\n- 工作频率：{频率要求}\n- 关键性能指标：{如：效率/纹波/响应时间}\n\n输出内容：\n1. 拓扑结构选择及比较\n2. 关键元器件选型计算\n3. 原理图设计要点\n4. PCB布局注意事项\n5. 测试验证方案\n6. 常见故障排查指南'},
+
+  // 计算机专业常用提示词
+  {id:'g11',cat:'计算机专业常用提示词',title:'系统架构设计',desc:'分布式系统架构设计方案',
+   prompt:'请设计「{系统名称}」的系统架构方案：\n\n需求概述：{核心功能和技术指标}\n预估规模：{用户量/数据量/QPS}\n可用性要求：{SLA目标}\n\n设计内容：\n1. 整体架构图（分层描述）\n2. 技术栈选型及理由\n3. 数据存储方案（数据库选型+分片策略）\n4. 缓存策略\n5. 消息队列/异步处理方案\n6. 微服务拆分与通信\n7. 容错与降级方案\n8. 监控与可观测性'},
+  {id:'g12',cat:'计算机专业常用提示词',title:'数据库优化',desc:'数据库性能调优与SQL优化建议',
+   prompt:'请帮助优化以下数据库查询性能：\n\n数据库类型：{MySQL/PostgreSQL/MongoDB等}\n表结构：{相关表的结构定义}\n当前查询：{需要优化的SQL或操作}\n执行计划：{EXPLAIN输出}\n数据量级：{表大小和增长趋势}\n现有索引：{已有索引列表}\n\n优化建议：\n1. 索引优化（新增/修改索引）\n2. SQL重写建议\n3. 表结构优化（分区/分表建议）\n4. 配置调优参数\n5. 缓存策略\n6. 监控和持续优化方案'},
+
+  // 设计专业常用提示词
+  {id:'g13',cat:'设计专业常用提示词',title:'品牌视觉识别',desc:'VI系统设计与品牌视觉规范',
+   prompt:'请为「{品牌名称}」设计品牌视觉识别系统（VI）的规范框架：\n\n品牌定位：{品牌调性和市场定位}\n行业：{所属行业}\n\n设计内容：\n1. Logo使用规范（最小尺寸、保护区域、错误使用示例）\n2. 品牌色彩系统（主色/辅助色/功能色 + 色值规范）\n3. 字体系统（标题/正文/数字专用字体 + 字重字阶）\n4. 图形辅助元素\n5. 应用场景规范（名片/信纸/PPT/社交媒体模板）\n6. 品牌摄影风格指南'},
+  {id:'g14',cat:'设计专业常用提示词',title:'交互原型说明',desc:'产品交互原型与动效说明',
+   prompt:'请为「{功能或页面名称}」编写交互原型说明文档：\n\n功能目标：{用户目标和核心任务}\n\n文档结构：\n1. 用户流程（步骤分解 + 决策点）\n2. 页面布局说明（区域划分和优先级）\n3. 交互状态定义（默认/悬停/点击/加载/空状态/错误状态）\n4. 动效规范（转场动画/微交互动效时长和缓动函数）\n5. 响应式适配规则（断点和布局变化）\n6. 无障碍设计要点（键盘导航/屏幕阅读器）\n7. 错误处理和边界情况'},
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const STORAGE_KEYS = {
+  learnCustom:  'promptlib_learn_custom',
+  genCustom:    'promptlib_gen_custom',
+  learnFavs:    'promptlib_learn_favs',
+  theme:        'promptlib_theme',
+  learnHistory: 'promptlib_learn_history',
+  genHistory:   'promptlib_gen_history',
+  learnTemplates:'promptlib_learn_templates',
+  genTemplates: 'promptlib_gen_templates',
+};
+
+// Load helpers
+function loadJSON(key, fallback=[]){
+  try{const d=localStorage.getItem(key);return d?JSON.parse(d):fallback}catch(e){return fallback}
+}
+function saveJSON(key, data){
+  try{localStorage.setItem(key,JSON.stringify(data))}catch(e){}
+}
+
+// --- Module 1 state ---
+let learnCustom   = loadJSON(STORAGE_KEYS.learnCustom);
+let learnFavs     = loadJSON(STORAGE_KEYS.learnFavs);
+let learnHistory  = loadJSON(STORAGE_KEYS.learnHistory);
+let learnTemplates= loadJSON(STORAGE_KEYS.learnTemplates, []);
+
+// --- Module 2 state ---
+let genCustom    = loadJSON(STORAGE_KEYS.genCustom);
+let genHistory   = loadJSON(STORAGE_KEYS.genHistory);
+let genTemplates = loadJSON(STORAGE_KEYS.genTemplates, []);
+
+// Derived all
+function getAllLearn(){
+  const b = LEARN_BUILTIN.map(p => ({...p, _builtin:true}));
+  const c = learnCustom.map(p => ({...p, _builtin:false}));
+  return [...b, ...c];
+}
+function getAllGen(){
+  const b = GEN_BUILTIN.map(p => ({...p, _builtin:true}));
+  const c = genCustom.map(p => ({...p, _builtin:false}));
+  return [...b, ...c];
+}
+
+// Active filters
+let activeLearnCat = '全部';
+let activeGenCat   = '全部';
+let learnSubTab    = 'default'; // 'default' | 'custom'
+let genSubTab      = 'default';
+
+/* ============================================================
+   THEME
+   ============================================================ */
+function initTheme(){
+  const saved = localStorage.getItem(STORAGE_KEYS.theme);
+  const prefersDark = window.matchMedia('(prefers-color-scheme:dark)').matches;
+  const theme = saved || (prefersDark ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('themeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+}
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  document.getElementById('themeToggle').textContent = next === 'dark' ? '☀️' : '🌙';
+  localStorage.setItem(STORAGE_KEYS.theme, next);
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function showToast(msg, type='info'){
+  const c = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => { el.style.opacity='0'; el.style.transform='translateX(40px)'; el.style.transition='0.3s'; setTimeout(()=>el.remove(),300) }, 2500);
+}
+
+/* ============================================================
+   COPY
+   ============================================================ */
+async function copyText(text){
+  try{await navigator.clipboard.writeText(text); showToast('已复制到剪贴板','success')}
+  catch{showToast('复制失败，请手动复制','error')}
+}
+
+/* ============================================================
+   HISTORY helpers
+   ============================================================ */
+function addHistory(module, action, detail){
+  const entry = {time: new Date().toLocaleString(), action, detail};
+  const key = module === 1 ? STORAGE_KEYS.learnHistory : STORAGE_KEYS.genHistory;
+  let arr = module === 1 ? learnHistory : genHistory;
+  arr.unshift(entry);
+  if(arr.length > 20) arr = arr.slice(0,20);
+  if(module === 1){ learnHistory = arr; saveJSON(key, arr) }
+  else { genHistory = arr; saveJSON(key, arr) }
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+
+// --- Module 1 render ---
+function renderLearn(){
+  const grid = document.getElementById('learnGrid');
+  const data = getAllLearn();
+  let filtered = data;
+
+  // sub tab filter
+  if(learnSubTab === 'custom') filtered = filtered.filter(p => !p._builtin);
+  else filtered = filtered;
+
+  // category
+  if(activeLearnCat !== '全部') filtered = filtered.filter(p => p.cat === activeLearnCat);
+
+  // search
+  const q = document.getElementById('searchLearn').value.trim().toLowerCase();
+  if(q){
+    filtered = filtered.filter(p =>
+      (p.title||'').toLowerCase().includes(q) ||
+      (p.desc||'').toLowerCase().includes(q) ||
+      (p.prompt||'').toLowerCase().includes(q) ||
+      (p.cat||'').toLowerCase().includes(q) ||
+      (p.tags||[]).some(t => t.toLowerCase().includes(q))
+    );
+  }
+
+  if(!filtered.length){
+    grid.innerHTML = `<div class="empty-state"><div class="icon">📭</div><h3>空空如也</h3><p>没有匹配的提示词，试试修改搜索条件或分类筛选吧</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => {
+    const isFav = learnFavs.includes(p.id) && p._builtin;
+    const favBtn = p._builtin
+      ? `<button class="fav-btn ${isFav?'favorited':''}" data-id="${p.id}" data-module="1">${isFav?'★':'☆'}</button>`
+      : `<button class="edit-btn" data-id="${p.id}" data-module="1">✏️</button><button class="del-btn" data-id="${p.id}" data-module="1">🗑</button>`;
+    return `<div class="prompt-card" data-id="${p.id}">
+      <div class="card-header">
+        <div class="card-tags"><span class="tag" style="background:var(--accent-subtle);color:var(--accent)">${escHtml(p.cat)}</span></div>
+        <div class="card-actions">${favBtn}</div>
+      </div>
+      <h3 class="card-title">${escHtml(p.title)}</h3>
+      <p class="card-desc">${escHtml(p.desc||'')}</p>
+      <div class="card-prompt">${escHtml(p.prompt)}</div>
+      <div class="card-footer">
+        <span class="text-secondary text-sm">${p._builtin?'内置':'自定义'}</span>
+        <button class="copy-btn" data-text="${escAttr(p.prompt)}">📋 复制</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// --- Module 2 render ---
+function renderGen(){
+  const grid = document.getElementById('genGrid');
+  const data = getAllGen();
+  let filtered = data;
+
+  if(genSubTab === 'custom') filtered = filtered.filter(p => !p._builtin);
+
+  if(activeGenCat !== '全部') filtered = filtered.filter(p => p.cat === activeGenCat);
+
+  const q = document.getElementById('searchGen').value.trim().toLowerCase();
+  if(q){
+    filtered = filtered.filter(p =>
+      (p.title||'').toLowerCase().includes(q) ||
+      (p.desc||'').toLowerCase().includes(q) ||
+      (p.prompt||'').toLowerCase().includes(q) ||
+      (p.cat||'').toLowerCase().includes(q)
+    );
+  }
+
+  if(!filtered.length){
+    grid.innerHTML = `<div class="empty-state"><div class="icon">📭</div><h3>空空如也</h3><p>没有匹配的生成类提示词，试试其他分类或搜索词</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => {
+    const editDel = p._builtin ? '' : `<button class="edit-btn" data-id="${p.id}" data-module="2">✏️</button><button class="del-btn" data-id="${p.id}" data-module="2">🗑</button>`;
+    return `<div class="prompt-card" data-id="${p.id}">
+      <div class="card-header">
+        <div class="card-tags"><span class="tag" style="background:var(--accent-subtle);color:var(--accent)">${escHtml(p.cat)}</span></div>
+        <div class="card-actions">${editDel}</div>
+      </div>
+      <h3 class="card-title">${escHtml(p.title)}</h3>
+      <p class="card-desc">${escHtml(p.desc||'')}</p>
+      <div class="card-prompt">${escHtml(p.prompt)}</div>
+      <div class="card-footer">
+        <span class="text-secondary text-sm">${p._builtin?'内置':'自定义'}</span>
+        <button class="copy-btn" data-text="${escAttr(p.prompt)}">📋 复制</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// --- Build category filters ---
+function buildCatFilters(module){
+  const container = module === 1 ? document.getElementById('learnCategories') : document.getElementById('genCategories');
+  const data = module === 1 ? getAllLearn() : getAllGen();
+  const cats = ['全部', ...new Set(data.map(p => p.cat))];
+  const activeCat = module === 1 ? activeLearnCat : activeGenCat;
+  container.innerHTML = cats.map(c =>
+    `<button class="cat-btn ${c===activeCat?'active':''}" data-cat="${c}" data-module="${module}">${escHtml(c)}</button>`
+  ).join('');
+}
+
+// --- Esc helpers ---
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
+function escAttr(s){ return String(s).replace(/"/g,'&quot;') }
+
+/* ============================================================
+   UPDATE ALL (rerender everything)
+   ============================================================ */
+function updateAll(){
+  buildCatFilters(1);
+  buildCatFilters(2);
+  renderLearn();
+  renderGen();
+}
+
+/* ============================================================
+   MODAL HELPERS
+   ============================================================ */
+function openModal(id){ document.getElementById(id).classList.add('open') }
+function closeModal(id){ document.getElementById(id).classList.remove('open') }
+
+/* ============================================================
+   DETAIL MODAL
+   ============================================================ */
+let detailText = '';
+function showDetail(title, content){
+  document.getElementById('detailTitle').textContent = title;
+  document.getElementById('detailContent').textContent = content;
+  detailText = content;
+  openModal('detailModal');
+}
+
+/* ============================================================
+   FORM MODAL (Add / Edit)
+   ============================================================ */
+let editingModule = 1; // 1 or 2
+let editingId = null;
+
+function openFormModal(module, id=null){
+  editingModule = module;
+  editingId = id;
+
+  const catList = document.getElementById('categoryList');
+  const cats = module === 1
+    ? [...new Set(getAllLearn().map(p=>p.cat))]
+    : [...new Set(getAllGen().map(p=>p.cat))];
+  catList.innerHTML = cats.map(c => `<option value="${escHtml(c)}">`).join('');
+
+  if(id){
+    document.getElementById('formTitle').textContent = '编辑提示词';
+    const data = module === 1 ? getAllLearn() : getAllGen();
+    const item = data.find(p => p.id === id);
+    if(item){
+      document.getElementById('formCategory').value = item.cat||'';
+      document.getElementById('formTitleInput').value = item.title||'';
+      document.getElementById('formDesc').value = item.desc||'';
+      document.getElementById('formPrompt').value = item.prompt||'';
+    }
+  } else {
+    document.getElementById('formTitle').textContent = module===1 ? '新增学习辅助提示词' : '新增生成类提示词';
+    document.getElementById('formCategory').value = '';
+    document.getElementById('formTitleInput').value = '';
+    document.getElementById('formDesc').value = '';
+    document.getElementById('formPrompt').value = '';
+  }
+  openModal('formModal');
+}
+
+/* ============================================================
+   CONFIRM MODAL
+   ============================================================ */
+let confirmCallback = null;
+function showConfirm(title, msg, cb){
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent = msg;
+  confirmCallback = cb;
+  openModal('confirmModal');
+}
+
+/* ============================================================
+   HISTORY MODAL
+   ============================================================ */
+let historyModule = 1;
+function openHistoryModal(module){
+  historyModule = module;
+  const list = module === 1 ? learnHistory : genHistory;
+  const el = document.getElementById('historyList');
+  if(!list.length){
+    el.innerHTML = '<div class="empty-state" style="padding:30px 0"><p>暂无操作记录</p></div>';
+  } else {
+    el.innerHTML = list.map((h,i) =>
+      `<div class="history-item"><strong>#${list.length-i}</strong> [${escHtml(h.time)}] ${escHtml(h.action)} — ${escHtml(h.detail)}</div>`
+    ).join('');
+  }
+  openModal('historyModal');
+}
+
+/* ============================================================
+   TEMPLATE MODAL
+   ============================================================ */
+let templateModule = 1;
+function openTemplateModal(module){
+  templateModule = module;
+  const list = module === 1 ? learnTemplates : genTemplates;
+  const el = document.getElementById('templateList');
+  if(!list.length){
+    el.innerHTML = '<div class="empty-state" style="padding:30px 0"><p>暂无保存的模板</p></div>';
+  } else {
+    el.innerHTML = list.map((t,i) =>
+      `<div class="history-item" style="display:flex;justify-content:space-between;align-items:center">
+        <span><strong>${escHtml(t.name)}</strong> · ${t.items}条</span>
+        <button class="btn load-tpl-btn" data-idx="${i}" style="padding:4px 12px;font-size:0.75rem">加载</button>
+      </div>`
+    ).join('');
+  }
+  openModal('templateModal');
+}
+
+/* ============================================================
+   RANDOM (Module 1)
+   ============================================================ */
+function randomPrompt(){
+  const all = getAllLearn().filter(p => p._builtin);
+  if(!all.length) return;
+  const pick = all[Math.floor(Math.random() * all.length)];
+  showDetail(pick.title, pick.prompt);
+}
+
+/* ============================================================
+   EXPORT FAVORITES (Module 1)
+   ============================================================ */
+function exportFavorites(){
+  const items = LEARN_BUILTIN.filter(p => learnFavs.includes(p.id));
+  if(!items.length){ showToast('没有收藏的提示词可导出','info'); return; }
+  let md = `# 收藏的提示词\n\n导出时间：${new Date().toLocaleString()}\n\n---\n\n`;
+  items.forEach(p => {
+    md += `## ${p.title}\n`;
+    md += `- **分类**：${p.cat}\n`;
+    md += `- **描述**：${p.desc}\n\n`;
+    md += `\`\`\`\n${p.prompt}\n\`\`\`\n\n---\n\n`;
+  });
+  const blob = new Blob([md], {type:'text/markdown'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `promptlib-favorites-${Date.now()}.md`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('收藏已导出为 Markdown 文件','success');
+}
+
+/* ============================================================
+   CRUD operations
+   ============================================================ */
+function genId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6) }
+
+// Add custom prompt
+function addCustomItem(module, item){
+  item.id = genId();
+  if(module === 1){
+    learnCustom.push(item);
+    saveJSON(STORAGE_KEYS.learnCustom, learnCustom);
+    addHistory(1, '新增', `添加了提示词「${item.title}」`);
+  } else {
+    genCustom.push(item);
+    saveJSON(STORAGE_KEYS.genCustom, genCustom);
+    addHistory(2, '新增', `添加了提示词「${item.title}」`);
+  }
+  updateAll();
+  showToast('已添加','success');
+}
+
+// Edit custom prompt
+function editCustomItem(module, id, updates){
+  if(module === 1){
+    const idx = learnCustom.findIndex(p => p.id === id);
+    if(idx === -1) return;
+    learnCustom[idx] = {...learnCustom[idx], ...updates};
+    saveJSON(STORAGE_KEYS.learnCustom, learnCustom);
+    addHistory(1, '编辑', `编辑了提示词「${updates.title||learnCustom[idx].title}」`);
+  } else {
+    const idx = genCustom.findIndex(p => p.id === id);
+    if(idx === -1) return;
+    genCustom[idx] = {...genCustom[idx], ...updates};
+    saveJSON(STORAGE_KEYS.genCustom, genCustom);
+    addHistory(2, '编辑', `编辑了提示词「${updates.title||genCustom[idx].title}」`);
+  }
+  updateAll();
+  showToast('已更新','success');
+}
+
+// Delete custom prompt
+function deleteCustomItem(module, id){
+  if(module === 1){
+    const item = learnCustom.find(p => p.id === id);
+    if(!item) return;
+    learnCustom = learnCustom.filter(p => p.id !== id);
+    saveJSON(STORAGE_KEYS.learnCustom, learnCustom);
+    addHistory(1, '删除', `删除了「${item.title}」`);
+  } else {
+    const item = genCustom.find(p => p.id === id);
+    if(!item) return;
+    genCustom = genCustom.filter(p => p.id !== id);
+    saveJSON(STORAGE_KEYS.genCustom, genCustom);
+    addHistory(2, '删除', `删除了「${item.title}」`);
+  }
+  updateAll();
+  showToast('已删除','info');
+}
+
+// Clear all custom data
+function clearCustom(module){
+  showConfirm('清空自定义数据', `确定要清空${module===1?'学习辅助':'生成类'}模块的所有自定义提示词吗？此操作不可撤销。`, (ok) => {
+    if(ok){
+      if(module === 1){
+        learnCustom = [];
+        saveJSON(STORAGE_KEYS.learnCustom, []);
+        addHistory(1, '清空', '清空了所有自定义提示词');
+      } else {
+        genCustom = [];
+        saveJSON(STORAGE_KEYS.genCustom, []);
+        addHistory(2, '清空', '清空了所有自定义提示词');
+      }
+      updateAll();
+      showToast('已清空','info');
+    }
+  });
+}
+
+// Toggle favorite
+function toggleFav(id){
+  const idx = learnFavs.indexOf(id);
+  if(idx === -1){ learnFavs.push(id); showToast('已收藏 ⭐','success') }
+  else { learnFavs.splice(idx,1); showToast('已取消收藏','info') }
+  saveJSON(STORAGE_KEYS.learnFavs, learnFavs);
+  renderLearn();
+}
+
+/* ============================================================
+   TEMPLATE operations
+   ============================================================ */
+function saveTemplate(module){
+  const name = prompt('请输入模板名称：');
+  if(!name || !name.trim()) return;
+  const data = module === 1 ? learnCustom : genCustom;
+  if(!data.length){ showToast('当前没有自定义数据可保存为模板','info'); return; }
+  const tpl = { name: name.trim(), items: data.length, data: JSON.parse(JSON.stringify(data)), savedAt: new Date().toLocaleString() };
+  if(module === 1){
+    learnTemplates.push(tpl);
+    saveJSON(STORAGE_KEYS.learnTemplates, learnTemplates);
+  } else {
+    genTemplates.push(tpl);
+    saveJSON(STORAGE_KEYS.genTemplates, genTemplates);
+  }
+  showToast('模板已保存','success');
+}
+
+function loadTemplate(module, idx){
+  const list = module === 1 ? learnTemplates : genTemplates;
+  const tpl = list[idx];
+  if(!tpl) return;
+  showConfirm('加载模板', `将加载模板「${tpl.name}」（${tpl.items}条数据），现有自定义数据将被替换。确定继续？`, (ok) => {
+    if(!ok) return;
+    if(module === 1){
+      learnCustom = JSON.parse(JSON.stringify(tpl.data));
+      saveJSON(STORAGE_KEYS.learnCustom, learnCustom);
+      addHistory(1, '加载模板', `加载了模板「${tpl.name}」`);
+    } else {
+      genCustom = JSON.parse(JSON.stringify(tpl.data));
+      saveJSON(STORAGE_KEYS.genCustom, genCustom);
+      addHistory(2, '加载模板', `加载了模板「${tpl.name}」`);
+    }
+    updateAll();
+    closeModal('templateModal');
+    showToast('模板加载完成','success');
+  });
+}
+
+/* ============================================================
+   EVENT BINDING
+   ============================================================ */
+function initEvents(){
+
+  // Theme toggle
+  document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+  // Module switching
+  document.querySelectorAll('.module-tab').forEach(tab => {
+    tab.addEventListener('click', function(){
+      document.querySelectorAll('.module-tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      const idx = parseInt(this.dataset.module);
+      document.querySelectorAll('.module-section').forEach(s => s.classList.remove('active'));
+      if(idx === 0) document.getElementById('module2').classList.add('active');
+      else document.getElementById('module1').classList.add('active');
+    });
+  });
+
+  // Search
+  document.getElementById('searchLearn').addEventListener('input', renderLearn);
+  document.getElementById('searchGen').addEventListener('input', renderGen);
+
+  // Category clicks (delegated)
+  document.getElementById('learnCategories').addEventListener('click', e => {
+    const btn = e.target.closest('.cat-btn');
+    if(!btn) return;
+    document.querySelectorAll('#learnCategories .cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeLearnCat = btn.dataset.cat;
+    renderLearn();
+  });
+  document.getElementById('genCategories').addEventListener('click', e => {
+    const btn = e.target.closest('.cat-btn');
+    if(!btn) return;
+    document.querySelectorAll('#genCategories .cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeGenCat = btn.dataset.cat;
+    renderGen();
+  });
+
+  // Sub-tabs (Module 1)
+  document.getElementById('learnSubTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.sub-tab');
+    if(!btn) return;
+    document.querySelectorAll('#learnSubTabs .sub-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    learnSubTab = btn.dataset.learnsub;
+    // Show/hide toolbar buttons
+    document.getElementById('randomBtn').style.display = learnSubTab === 'custom' ? 'none' : '';
+    document.getElementById('exportFavBtn').style.display = learnSubTab === 'custom' ? 'none' : '';
+    renderLearn();
+  });
+
+  // Sub-tabs (Module 2)
+  document.getElementById('genSubTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.sub-tab');
+    if(!btn) return;
+    document.querySelectorAll('#genSubTabs .sub-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    genSubTab = btn.dataset.gensub;
+    renderGen();
+  });
+
+  // Card clicks (delegated)
+  document.getElementById('learnGrid').addEventListener('click', e => {
+    const card = e.target.closest('.prompt-card');
+    if(!card) return;
+    const id = card.dataset.id;
+
+    // Copy button
+    if(e.target.classList.contains('copy-btn')){
+      copyText(e.target.dataset.text);
+      return;
+    }
+
+    // Favorite button
+    if(e.target.classList.contains('fav-btn')){
+      toggleFav(e.target.dataset.id);
+      return;
+    }
+
+    // Edit button
+    if(e.target.classList.contains('edit-btn')){
+      openFormModal(1, e.target.dataset.id);
+      return;
+    }
+
+    // Delete button
+    if(e.target.classList.contains('del-btn')){
+      showConfirm('删除提示词', '确定要删除此提示词吗？不可撤销。', (ok) => {
+        if(ok) deleteCustomItem(1, e.target.dataset.id);
+      });
+      return;
+    }
+
+    // Click card body -> show detail
+    if(!e.target.closest('.card-actions') && !e.target.closest('.card-footer')){
+      const all = getAllLearn();
+      const item = all.find(p => p.id === id);
+      if(item) showDetail(item.title, item.prompt);
+    }
+  });
+
+  document.getElementById('genGrid').addEventListener('click', e => {
+    const card = e.target.closest('.prompt-card');
+    if(!card) return;
+    const id = card.dataset.id;
+
+    if(e.target.classList.contains('copy-btn')){
+      copyText(e.target.dataset.text);
+      return;
+    }
+
+    if(e.target.classList.contains('edit-btn')){
+      openFormModal(2, e.target.dataset.id);
+      return;
+    }
+
+    if(e.target.classList.contains('del-btn')){
+      showConfirm('删除提示词', '确定要删除此提示词吗？', (ok) => {
+        if(ok) deleteCustomItem(2, e.target.dataset.id);
+      });
+      return;
+    }
+
+    if(!e.target.closest('.card-actions') && !e.target.closest('.card-footer')){
+      const all = getAllGen();
+      const item = all.find(p => p.id === id);
+      if(item) showDetail(item.title, item.prompt);
+    }
+  });
+
+  // Toolbar buttons
+  document.getElementById('randomBtn').addEventListener('click', randomPrompt);
+  document.getElementById('exportFavBtn').addEventListener('click', exportFavorites);
+
+  document.getElementById('addLearnBtn').addEventListener('click', () => openFormModal(1));
+  document.getElementById('addGenBtn').addEventListener('click', () => openFormModal(2));
+
+  document.getElementById('clearLearnBtn').addEventListener('click', () => clearCustom(1));
+  document.getElementById('clearGenBtn').addEventListener('click', () => clearCustom(2));
+
+  document.getElementById('historyLearnBtn').addEventListener('click', () => openHistoryModal(1));
+  document.getElementById('historyGenBtn').addEventListener('click', () => openHistoryModal(2));
+
+  document.getElementById('templateLearnBtn').addEventListener('click', () => openTemplateModal(1));
+  document.getElementById('templateGenBtn').addEventListener('click', () => openTemplateModal(2));
+
+  // Modal close buttons
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', function(){
+      closeModal(this.dataset.close);
+    });
+  });
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', function(e){
+      if(e.target === this) closeModal(this.id);
+    });
+  });
+
+  // Form submit
+  document.getElementById('promptForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const cat = document.getElementById('formCategory').value.trim();
+    const title = document.getElementById('formTitleInput').value.trim();
+    const desc = document.getElementById('formDesc').value.trim();
+    const prompt = document.getElementById('formPrompt').value.trim();
+    if(!cat || !title || !prompt){ showToast('请填写完整信息','error'); return; }
+
+    if(editingId){
+      editCustomItem(editingModule, editingId, {cat, title, desc, prompt});
+    } else {
+      addCustomItem(editingModule, {cat, title, desc, prompt});
+    }
+    closeModal('formModal');
+  });
+
+  // Confirm modal
+  document.getElementById('confirmYes').addEventListener('click', function(){
+    if(confirmCallback) confirmCallback(true);
+    confirmCallback = null;
+    closeModal('confirmModal');
+  });
+
+  // History clear
+  document.getElementById('clearHistoryBtn').addEventListener('click', function(){
+    showConfirm('清空历史', '确定要清空操作历史吗？', (ok) => {
+      if(ok){
+        if(historyModule === 1){ learnHistory = []; saveJSON(STORAGE_KEYS.learnHistory, []) }
+        else { genHistory = []; saveJSON(STORAGE_KEYS.genHistory, []) }
+        openHistoryModal(historyModule);
+        showToast('历史已清空','info');
+      }
+    });
+  });
+
+  // Template: save
+  document.getElementById('saveTemplateBtn').addEventListener('click', function(){
+    saveTemplate(templateModule);
+    openTemplateModal(templateModule);
+  });
+
+  // Template: load (delegated)
+  document.getElementById('templateList').addEventListener('click', function(e){
+    const btn = e.target.closest('.load-tpl-btn');
+    if(!btn) return;
+    loadTemplate(templateModule, parseInt(btn.dataset.idx));
+  });
+
+  // Detail copy
+  document.getElementById('detailCopyBtn').addEventListener('click', function(){
+    copyText(detailText);
+  });
+
+  // Keyboard: Escape closes modals
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape'){
+      document.querySelectorAll('.modal-overlay.open').forEach(m => closeModal(m.id));
+    }
+  });
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init(){
+  initTheme();
+  updateAll();
+  initEvents();
+
+  // Start with module 2 active by default
+  document.querySelector('.module-tab[data-module="0"]').classList.add('active');
+  document.querySelector('.module-tab[data-module="1"]').classList.remove('active');
+  document.getElementById('module2').classList.add('active');
+  document.getElementById('module1').classList.remove('active');
+}
+
+// Run
+document.addEventListener('DOMContentLoaded', init);
+// Fallback if DOM already loaded
+if(document.readyState !== 'loading') init();
+
+})();
+</script>
+</body>
+</html>
